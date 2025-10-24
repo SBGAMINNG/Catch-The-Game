@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catch The Ball Game</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(to bottom, #1a1a1a, #333);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    overflow: hidden;
+    color: white;
+    font-family: Arial, sans-serif;
+  }
+  canvas {
+    background: #222;
+    border: 3px solid #00ff99;
+    border-radius: 10px;
+  }
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" width="400" height="500"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let paddle = { x: 150, y: 460, width: 100, height: 15, speed: 20 };
+let ball = { x: 200, y: 0, radius: 10, speed: 3 };
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", movePaddle);
+
+function movePaddle(e) {
+  if (e.key === "ArrowLeft" && paddle.x > 0) {
+    paddle.x -= paddle.speed;
+  } else if (e.key === "ArrowRight" && paddle.x + paddle.width < canvas.width) {
+    paddle.x += paddle.speed;
+  }
+}
+
+function update() {
+  if (gameOver) return;
+
+  ball.y += ball.speed;
+
+  // Check if ball hits paddle
+  if (
+    ball.y + ball.radius >= paddle.y &&
+    ball.x > paddle.x &&
+    ball.x < paddle.x + paddle.width
+  ) {
+    ball.y = 0;
+    ball.x = Math.random() * canvas.width;
+    score++;
+    ball.speed += 0.2; // Slightly faster each catch
+  }
+
+  // Missed ball
+  if (ball.y > canvas.height) {
+    gameOver = true;
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Ball
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+  ctx.fillStyle = "#ff4444";
+  ctx.fill();
+  ctx.closePath();
+
+  // Paddle
+  ctx.fillStyle = "#00ff99";
+  ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+  // Score
+  ctx.font = "20px Arial";
+  ctx.fillText("Score: " + score, 10, 25);
+
+  // Game Over
+  if (gameOver) {
+    ctx.fillStyle = "red";
+    ctx.font = "30px Arial";
+    ctx.fillText("Game Over!", 120, 250);
+    ctx.font = "20px Arial";
+    ctx.fillText("Press F5 to Restart", 120, 280);
+  }
+}
+
+function gameLoop() {
+  update();
+  draw();
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+</body>
+</html>
